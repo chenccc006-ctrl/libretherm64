@@ -12,18 +12,18 @@ jobs:
           java-version: '17'
       - name: 解压源码包
         run: unzip -q "LibreTherm-64位自研工程-1.zip"
-      - name: 安装 Android SDK 35 / NDK 27 / CMake
+      - name: 安装 Android SDK 35
         run: |
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
-      - name: 编译主线 APK
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0"
+      - name: 编译 APK
         run: |
           chmod +x LibreTherm-64bit/android2/gradlew
           cd LibreTherm-64bit/android2
           ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: magviewer-open-pipeline
+          name: magviewer-fe26271
           path: LibreTherm-64bit/android2/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
