@@ -12,20 +12,18 @@ jobs:
           java-version: '17'
       - name: 解压源码包
         run: unzip -q "LibreTherm-64位自研工程-1.zip"
-      - name: 云端放开内存限制
-        run: sed -i 's/-Xmx1536m/-Xmx4g/; s/org.gradle.parallel=false/org.gradle.parallel=true/; s/org.gradle.workers.max=1/org.gradle.workers.max=2/' LibreTherm-64bit/android/gradle.properties
-      - name: 安装 Android SDK 35
+      - name: 安装 Android SDK 35 / NDK 27 / CMake
         run: |
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0"
-      - name: 编译 APK
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: 编译主线 APK
         run: |
-          chmod +x LibreTherm-64bit/android/gradlew
-          cd LibreTherm-64bit/android
+          chmod +x LibreTherm-64bit/android2/gradlew
+          cd LibreTherm-64bit/android2
           ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: LibreTherm-64bit/android/app/build/outputs/apk/debug/app-debug.apk
+          name: magviewer-open-pipeline
+          path: LibreTherm-64bit/android2/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
