@@ -1,27 +1,39 @@
 name: 编译64位APK
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'LibreTherm-64位自研工程-1.zip'
+concurrency:
+  group: magviewer-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 解压源码包
+        run: unzip -q "LibreTherm-64位自研工程-1.zip"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: 解压源码包
-        run: unzip -q "LibreTherm-64位自研工程-1.zip"
+          cache: gradle
       - name: 安装 Android SDK 35
         run: |
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
           yes | "$SDKMGR" --licenses > /dev/null || true
           "$SDKMGR" "platforms;android-35" "build-tools;35.0.0"
-      - name: 编译 APK
+      - name: 编译 APK（429 自动重试）
         run: |
           chmod +x LibreTherm-64bit/android2/gradlew
           cd LibreTherm-64bit/android2
-          ./gradlew assembleDebug --stacktrace
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --stacktrace && break
+            echo "第 $i 次失败，等 45 秒重试（Maven 429 限流）"
+            sleep 45
+          done
+          test -f app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: magviewer-fe26271
